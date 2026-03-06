@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Finance · Análise de Índices</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: #f0f4f8;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* cabeçalho */
+        .header {
+            background: linear-gradient(145deg, #0b2a41 0%, #1b4a6b 100%);
+            color: white;
+            padding: 2.5rem 2rem;
+            border-radius: 32px 32px 0 0;
+            box-shadow: 0 20px 30px -10px rgba(0,30,50,0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::after {
+            content: "📈 💹";
+            position: absolute;
+            right: 20px;
+            bottom: 0;
+            font-size: 8rem;
+            opacity: 0.1;
+            transform: rotate(-5deg);
+            pointer-events: none;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 700px;
+        }
+
+        .header .badge {
+            background: rgba(255,215,0,0.15);
+            backdrop-filter: blur(4px);
+            padding: 1rem 1.8rem;
+            border-radius: 60px;
+            display: inline-block;
+            margin-top: 1.8rem;
+            border-left: 6px solid #ffd966;
+            font-weight: 500;
+        }
+
+        /* menu abas */
+        .tab-menu {
+            display: flex;
+            flex-wrap: wrap;
+            background: #1f3a4e;
+            padding: 0 1.5rem;
+            gap: 0.3rem;
+            border-bottom: 4px solid #ffd966;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: #b6d0e0;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 1rem 1.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            border-bottom: 4px solid transparent;
+            margin-bottom: -4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn i {
+            font-size: 1.1rem;
+        }
+
+        .tab-btn:hover {
+            color: white;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .tab-btn.active {
+            color: #ffd966;
+            border-bottom: 4px solid #ffd966;
+            background: rgba(255,217,102,0.1);
+        }
+
+        /* painéis */
+        .panel {
+            display: none;
+            background: white;
+            padding: 2.5rem;
+            border-radius: 0 0 32px 32px;
+            box-shadow: 0 30px 40px -15px rgba(0,20,40,0.2);
+            margin-bottom: 2rem;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        h2 {
+            font-size: 2rem;
+            color: #0b2a41;
+            margin-bottom: 1.5rem;
+            border-left: 8px solid #ffd966;
+            padding-left: 1.2rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .card {
+            background: #f9fcff;
+            border-radius: 24px;
+            padding: 1.8rem;
+            border: 1px solid #e2edf5;
+            box-shadow: 0 10px 20px -8px rgba(0,40,60,0.08);
+            transition: 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            border-color: #ffd966;
+            box-shadow: 0 20px 30px -10px rgba(0,60,90,0.15);
+        }
+
+        .card h3 {
+            font-size: 1.6rem;
+            color: #1b4a6b;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            border-bottom: 2px dashed #cbdae9;
+            padding-bottom: 0.8rem;
+        }
+
+        .card h3 i {
+            color: #ffd966;
+            font-size: 1.8rem;
+        }
+
+        .explicacao {
+            background: #e8f0fe;
+            padding: 1rem;
+            border-radius: 16px;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+            color: #1e3b4f;
+            border-left: 4px solid #1b4a6b;
+        }
+
+        .formula {
+            background: #fef9e7;
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: #a9660e;
+            border: 1px dashed #ffd966;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 1.4rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #1e3b4f;
+            margin-bottom: 0.4rem;
+            font-size: 0.95rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            border: 2px solid #dde5ed;
+            border-radius: 16px;
+            font-size: 1rem;
+            transition: 0.2s;
+            background: white;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #1b4a6b;
+            box-shadow: 0 0 0 4px rgba(27,74,107,0.1);
+        }
+
+        .btn-calcular {
+            background: linear-gradient(145deg, #0b2a41, #1b4a6b);
+            color: white;
+            border: none;
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 40px;
+            cursor: pointer;
+            margin: 1rem 0 0.5rem;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-calcular:hover {
+            background: #ffd966;
+            color: #0b2a41;
+            box-shadow: 0 15px 25px -8px #ffd966;
+        }
+
+        .resultado-area {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 1.2rem;
+            border: 2px solid #ffd966;
+            margin-top: 1rem;
+        }
+
+        .resultado-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0.5rem;
+            border-bottom: 1px dashed #bdd3e8;
+            font-size: 1.1rem;
+        }
+
+        .resultado-item:last-child {
+            border: none;
+        }
+
+        .indice-nome {
+            font-weight: 600;
+            color: #1e3b4f;
+        }
+
+        .indice-valor {
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: #0b2a41;
+            background: #f0f8ff;
+            padding: 0.2rem 1.2rem;
+            border-radius: 40px;
+        }
+
+        .feedback {
+            background: #e3f2fd;
+            border-radius: 16px;
+            padding: 1rem;
+            margin-top: 1rem;
+            border-left: 8px solid #1976d2;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .feedback.alerta {
+            background: #fff4e5;
+            border-left-color: #f39c12;
+        }
+
+        .feedback.critico {
+            background: #fee9e7;
+            border-left-color: #c0392b;
+        }
+
+        .feedback i {
+            margin-right: 8px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 2rem;
+            background: white;
+            border-radius: 40px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.03);
+            font-weight: 500;
+            border: 2px solid #ffd966;
+        }
+
+        .footer p {
+            font-size: 1.2rem;
+            color: #0b2a41;
+        }
+
+        .footer strong {
+            color: #1b4a6b;
+            font-size: 1.3rem;
+        }
+
+        @media (max-width: 900px) {
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+            .tab-btn {
+                padding: 0.8rem 1rem;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- cabeçalho -->
+    <div class="header">
+        <h1>📊 Master Finance</h1>
+        <p>Análise completa de índices financeiros · Decisões estratégicas baseadas em dados</p>
+        <div class="badge">
+            <i class="fas fa-chart-line"></i> Desconstrua seus números, potencialize resultados
+        </div>
+    </div>
+
+    <!-- menu abas -->
+    <div class="tab-menu">
+        <button class="tab-btn active" onclick="showTab('liquidez')"><i class="fas fa-water"></i> Liquidez</button>
+        <button class="tab-btn" onclick="showTab('endividamento')"><i class="fas fa-scale-balanced"></i> Endividamento</button>
+        <button class="tab-btn" onclick="showTab('rentabilidade')"><i class="fas fa-chart-simple"></i> Rentabilidade</button>
+        <button class="tab-btn" onclick="showTab('atividade')"><i class="fas fa-rotate"></i> Atividade</button>
+        <button class="tab-btn" onclick="showTab('cobertura')"><i class="fas fa-shield"></i> Cobertura</button>
+        <button class="tab-btn" onclick="showTab('estrutura')"><i class="fas fa-building"></i> Estrutura</button>
+        <button class="tab-btn" onclick="showTab('alavancagem')"><i class="fas fa-rocket"></i> Alavancagem</button>
+        <button class="tab-btn" onclick="showTab('prazos')"><i class="fas fa-clock"></i> Prazos & Giro</button>
+    </div>
+
+    <!-- ========== PAINEL LIQUIDEZ ========= -->
+    <div id="liquidez" class="panel active">
+        <h2><i class="fas fa-water"></i> Índices de Liquidez e Solvência</h2>
+        <div class="grid-2">
+            <!-- Liquidez Corrente -->
+            <div class="card">
+                <h3><i class="fas fa-calculator"></i> Liquidez Corrente</h3>
+                <div class="explicacao"><i class="fas fa-info-circle"></i> Mede a capacidade de pagar dívidas de curto prazo com ativos de curto prazo.</div>
+                <div class="formula">LC = Ativo Circulante / Passivo Circulante</div>
+                <div class="form-group">
+                    <label>Ativo Circulante (R$)</label>
+                    <input type="number" id="lc_ac" placeholder="Ex: 200000" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Passivo Circulante (R$)</label>
+                    <input type="number" id="lc_pc" placeholder="Ex: 150000" step="0.01">
+                </div>
+                <button class="btn-calcular" onclick="calcLiquidezCorrente()"><i class="fas fa-play"></i> Calcular LC</button>
+                <div id="result-lc" class="resultado-area" style="display:none;"></div>
+            </div>
+            <!-- Liquidez Seca -->
+            <div class="card">
+                <h3><i class="fas fa-droplet"></i> Liquidez Seca</h3>
+                <div class="explicacao"><i class="fas fa-info-circle"></i> Similar à corrente, mas exclui estoques, pois são menos líquidos.</div>
+                <div class="formula">LS = (Ativo Circulante - Estoques) / Passivo Circulante</div>
+                <div class="form-group"><label>Ativo Circulante (R$)</label><input type="number" id="ls_ac" step="0.01"></div>
+                <div class="form-group"><label>Estoques (R$)</label><input type="number" id="ls_est" step="0.01"></div>
+                <div class="form-group"><label>Passivo Circulante (R$)</label><input type="number" id="ls_pc" step="0.01"></div>
+                <button class="btn-calcular" onclick="calcLiquidezSeca()"><i class="fas fa-play"></i> Calcular LS</button>
+                <div id="result-ls" class="resultado-area" style="display:none;"></div>
+            </div>
+            <!-- Liquidez Imediata -->
+            <div class="card">
+                <h3><i class="fas fa-bolt"></i> Liquidez Imediata</h3>
+                <div class="explicacao"><i class="fas fa-info-circle"></i> Capacidade de pagar dívidas de curto prazo apenas com caixa e equivalentes.</div>
+                <div class="formula">LI = Caixa e Equivalentes / Passivo Circulante</div>
+                <div class="form-group"><label>Caixa e Equivalentes (R$)</label><input type="number" id="li_cx" step="0.01"></div>
+                <div class="form-group"><label>Passivo Circulante (R$)</label><input type="number" id="li_pc" step="0.01"></div>
+                <button class="btn-calcular" onclick="calcLiquidezImediata()"><i class="fas fa-play"></i> Calcular LI</button>
+                <div id="result-li" class="resultado-area" style="display:none;"></div>
+            </div>
+            <!-- Liquidez Geral (Solvência) -->
+            <div class="card">
+                <h3><i class="fas fa-globe"></i> Liquidez Geral</h3>
+                <div class="explicacao"><i class="fas fa-info-circle"></i> Mede a solvência no longo prazo: todos os ativos frente a todas as dívidas.</div>
+                <div class="formula">LG = (Ativo Circulante + Realizável LP) / (Passivo Circulante + Passivo Não Circulante)</div>
+                <div class="form-group"><label>Ativo Circulante (R$)</label><input type="number" id="lg_ac" step="0.01"></div>
+                <div class="form-group"><label>Realizável LP (R$)</label><input type="number" id="lg_rlp" step="0.01"></div>
+                <div class="form-group"><label>Passivo Circulante (R$)</label><input type="number" id="lg_pc" step="0.01"></div>
+                <div class="form-group"><label>Passivo Não Circulante (R$)</label><input type="number" id="lg_pnc" step="0.01"></div>
+                <button class="btn-calcular" onclick="calcLiquidezGeral()"><i class="fas fa-play"></i> Calcular LG</button>
+                <div id="result-lg" class="resultado-area" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== PAINEL ENDIVIDAMENTO ========= -->
+    <div id="endividamento" class="panel">
+        <h2><i class="fas fa-scale-balanced"></i> Índices de Endividamento</h2>
+        <div class="grid-2">
+            <div class="card">
+                <h3><i class="fas fa-percent"></i> Participação de Capitais de Terceiros</h3>
+                <div class="explicacao"><i class="fas fa-info-circle"></i> Proporção do capital total financiado por terceiros (dívidas).</div>
+                <div class="formula">EG = (PC + PNC) / Patrimônio Líquido</div>
+                <div class="form-group"><label>Passivo Circulante</label><input type="number" id="end_pc" step="0.01"></div>
+                <div class="form-group"><label>Passivo Não Circulante</label><input type="number" id="end_pnc" step="0.01"></div>
+                <div class="form-group"><label>Patrimônio Líquido</label><input type="number" id="end_pl" step="0.01"></div>
+                <button class="btn-calcular" onclick="calcEndividamentoGeral()">Calcular EG</button>
+                <div id="result-eg" class="resultado-area" style="display:none;"></div>
+            </div>
+            <div class="card">
+                <h3><i class="fas fa-chart-pie"></i> Composição do Endividamento</h3>
+                <div class="explicacao"><i class="fas fa-info-circle"></i> Percentual da dívida total que vence no curto prazo.</div>
+                <div class="formula">CE = Passivo Circulante / (PC + PNC)</div>
+                <div class="form-group"><label>Passivo Circulante</label><input type="number" id="comp_pc" step="0.01"></div>
+                <div class="form-group"><label>Passivo Total (PC+PNC)</label><input type="number" id="comp_pt" step="0.01"></div>
+                <button class="btn-calcular" onclick="calcComposicao()">Calcular CE</button>
+                <div id="result-ce" class="resultado-area" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== PAINEL RENTABILIDADE ========= -->
+    <div id="rentabilidade" class="panel">
+        <h2><i class="fas fa-chart-simple"></i> Lucratividade e Rentabilidade</h2>
+        <div class="grid-3">
+            <div class="card">
+                <h3>Margem Bruta</h3>
+                <div class="explicacao"><i class="fas fa-info-circle"></i> Percentual da receita que sobra após os custos diretos.</div>
+                <div class="formula">MB = (Lucro Bruto / Receita Líquida) × 100</div>
+                <div class="form-group"><label>Lucro Bruto</label><input type="number" id="mb_lb"></div>
+                <div class="form-group"><label>Receita Líquida</label><input type="number" id="mb_rl"></div>
+                <button class="btn-calcular" onclick="calcMargemBruta()">Calcular</button>
+                <div id="result-mb" class="resultado-area" style="display:none;"></div>
+            </div>
+            <div class="card">
+                <h3>Margem Líquida</h3>
+                <div class="explicacao"><i class="fas fa-info-circle"></i> Percentual da receita que se transforma em lucro líquido.</div>
+                <div class="formula">ML = (Lucro Líquido / Receita Líquida) × 100</div>
+                <div class="form-group"><label>Lucro Líquido</label><input type="number" id="ml_ll"></div>
+                <div class="form-group"><label>Receita Líquida</label><input type="number" id="ml_rl"></div>
+                <button class="btn-calcular" onclick="calcMargemLiquida()">Calcular</button>
+                <div id="result-ml" class="resultado-area" style="display:none;"></div>
+            </div>
+            <div class="card">
+                <h3>ROA</h3>
+                <div class="explicacao"><i class="fas fa-info-circle"></i> Retorno sobre o Ativo: eficiência no uso dos ativos para gerar lucro.</div>
+                <div class="formula">ROA = (Lucro Líquido / Ativo Total) × 100</div>
+                <div class="form-group"><label>Lucro Líquido</label><input type="number" id="roa_ll"></div>
+                <div class="form-group"><label>Ativo Total</label><input type="number" id="roa_at"></div>
+                <button class="btn-calcular" onclick="calcROA()">Calcular</button>
+                <div id="result-roa" class="resultado-area" style="display:none;"></div>
+            </div>
+            <div class="card">
+                <h3>ROE</h3>
+                <div class="explicacao"><i class="fas fa-info-circle"></i> Retorno sobre o Patrimônio Líquido: retorno para o acionista.</div>
+                <div class="formula">ROE = (Lucro Líquido / Patrimônio Líquido) × 100</div>
+                <div class="form-group"><label>Lucro Líquido</label><input type="number" id="roe_ll"></div>
+                <div class="form-group"><label>Patrimônio Líquido</label><input type="number" id="roe_pl"></div>
+                <button class="btn-calcular" onclick="calcROE()">Calcular</button>
+                <div id="result-roe" class="resultado-area" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== PAINEL ATIVIDADE ========= -->
+    <div id="atividade" class="panel">
+        <h2><i class="fas fa-rotate"></i> Índices de Atividade</h2>
+        <div class="grid-2">
+            <div class="card">
+                <h3>Giro do Ativo</h3>
+                <div class="explicacao"><i class="fas fa-info-circle"></i> Eficiência com que a empresa gera receita a partir de seus ativos.</div>
+                <div class="formula">Giro do Ativo = Receita Líquida / Ativo Total Médio</div>
+                <div class="form-group"><label>Receita Líquida</label><input type="number" id="ga_rl"></div>
+                <div class="form-group"><label>Ativo Total Médio</label><input type="number" id="ga_atm"></div>
+                <button class="btn-calcular" onclick="calcGiroAtivo()">Calcular</button>
+                <div id="result-ga" class="resultado-area" style="display:none;"></div>
+            </div>
+            <div class="card">
+                <h3>Giro de Estoques</h3>
+                <div class="explicacao"><i class="fas fa-info-circle"></i> Quantas vezes o estoque é renovado em um período.</div>
+                <div class="formula">Giro de Estoques = CPV / Estoque Médio</div>
+                <div class="form-group"><label>CPV</label><input type="number" id="ge_cpv"></div>
+                <div class="form-group"><label>Estoque Médio</label><input type="number" id="ge_em"></div>
+                <button class="btn-calcular" onclick="calcGiroEstoque()">Calcular</button>
+                <div id="result-ge" class="resultado-area" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== PAINEL COBERTURA ========= -->
+    <div id="cobertura" class="panel">
+        <h2><i class="fas fa-shield"></i> Cobertura de Juros</h2>
+        <div class="card" style="max-width:600px; margin:0 auto;">
+            <h3>Índice de Cobertura de Juros (ICJ)</h3>
+            <div class="explicacao"><i class="fas fa-info-circle"></i> Mede a capacidade de pagar juros com o lucro operacional.</div>
+            <div class="formula">ICJ = LAJIR / Despesas Financeiras (Juros)</div>
+            <div class="form-group"><label>LAJIR (Lucro antes Juros/Impostos)</label><input type="number" id="icj_lajir" step="0.01"></div>
+            <div class="form-group"><label>Despesas Financeiras (Juros)</label><input type="number" id="icj_juros" step="0.01"></div>
+            <button class="btn-calcular" onclick="calcICJ()">Calcular ICJ</button>
+            <div id="result-icj" class="resultado-area" style="display:none;"></div>
+        </div>
+    </div>
+
+    <!-- ========== PAINEL ESTRUTURA ========= -->
+    <div id="estrutura" class="panel">
+        <h2><i class="fas fa-building"></i> Estrutura de Capitais</h2>
+        <div class="grid-2">
+            <div class="card">
+                <h3>Imobilização do PL</h3>
+                <div class="explicacao"><i class="fas fa-info-circle"></i> Quanto do patrimônio líquido está aplicado no ativo permanente.</div>
+                <div class="formula">Imobilização = Ativo Permanente / Patrimônio Líquido</div>
+                <div class="form-group"><label>Ativo Permanente</label><input type="number" id="ipl_ap"></div>
+                <div class="form-group"><label>Patrimônio Líquido</label><input type="number" id="ipl_pl"></div>
+                <button class="btn-calcular" onclick="calcIPL()">Calcular</button>
+                <div id="result-ipl" class="resultado-area" style="display:none;"></div>
+            </div>
+            <div class="card">
+                <h3>Passivo Oneroso / PL</h3>
+                <div class="explicacao"><i class="fas fa-info-circle"></i> Dependência de dívidas com juros (bancos) em relação ao capital próprio.</div>
+                <div class="formula">Passivo Oneroso / PL = Dívida com juros / PL</div>
+                <div class="form-group"><label>Passivo Oneroso (bancos)</label><input type="number" id="popl_on"></div>
+                <div class="form-group"><label>Patrimônio Líquido</label><input type="number" id="popl_pl"></div>
+                <button class="btn-calcular" onclick="calcPassivoOneroso()">Calcular</button>
+                <div id="result-popl" class="resultado-area" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== PAINEL ALAVANCAGEM ========= -->
+    <div id="alavancagem" class="panel">
+        <h2><i class="fas fa-rocket"></i> Grau de Alavancagem Financeira</h2>
+        <div class="card" style="max-width:600px; margin:0 auto;">
+            <h3>GAF</h3>
+            <div class="explicacao"><i class="fas fa-info-circle"></i> Mede o efeito do endividamento no retorno do acionista.</div>
+            <div class="formula">GAF = ROE / ROA</div>
+            <div class="form-group"><label>ROE (%)</label><input type="number" id="gaf_roe" step="0.01" placeholder="ex: 15 para 15%"></div>
+            <div class="form-group"><label>ROA (%)</label><input type="number" id="gaf_roa" step="0.01" placeholder="ex: 8 para 8%"></div>
+            <button class="btn-calcular" onclick="calcGAF()">Calcular GAF</button>
+            <div id="result-gaf" class="resultado-area" style="display:none;"></div>
+        </div>
+    </div>
+
+    <!-- ========== PAINEL PRAZOS ========= -->
+    <div id="prazos" class="panel">
+        <h2><i class="fas fa-clock"></i> Prazos Médios e Capital de Giro</h2>
+        <div class="grid-3">
+            <div class="card">
+                <h3>PME (dias)</h3>
+                <div class="explicacao"><i class="fas fa-info-circle"></i> Prazo médio de estocagem: tempo que o estoque fica na empresa.</div>
+                <div class="formula">PME = (Estoque Médio / CPV) × 360</div>
+                <div class="form-group"><label>Estoque Médio</label><input type="number" id="pme_em"></div>
+                <div class="form-group"><label>CPV anual</label><input type="number" id="pme_cpv"></div>
+                <button class="btn-calcular" onclick="calcPME()">Calcular</button>
+                <div id="result-pme" class="resultado-area" style="display:none;"></div>
+            </div>
+            <div class="card">
+                <h3>PMR (dias)</h3>
+                <div class="explicacao"><i class="fas fa-info-circle"></i> Prazo médio de recebimento: tempo para receber das vendas.</div>
+                <div class="formula">PMR = (Duplicatas a Receber Médio / Receita Líquida) × 360</div>
+                <div class="form-group"><label>Duplicatas a Receber Médio</label><input type="number" id="pmr_dr"></div>
+                <div class="form-group"><label>Receita Líquida anual</label><input type="number" id="pmr_rl"></div>
+                <button class="btn-calcular" onclick="calcPMR()">Calcular</button>
+                <div id="result-pmr" class="resultado-area" style="display:none;"></div>
+            </div>
+            <div class="card">
+                <h3>PMP (dias)</h3>
+                <div class="explicacao"><i class="fas fa-info-circle"></i> Prazo médio de pagamento a fornecedores.</div>
+                <div class="formula">PMP = (Fornecedores Médio / Compras anuais) × 360</div>
+                <div class="form-group"><label>Fornecedores Médio</label><input type="number" id="pmp_for"></div>
+                <div class="form-group"><label>Compras anuais</label><input type="number" id="pmp_compras"></div>
+                <button class="btn-calcular" onclick="calcPMP()">Calcular</button>
+                <div id="result-pmp" class="resultado-area" style="display:none;"></div>
+            </div>
+        </div>
+        <div class="card" style="margin-top:2rem;">
+            <h3>Ciclo Operacional e Financeiro</h3>
+            <div class="explicacao"><i class="fas fa-info-circle"></i> Ciclo operacional = PME + PMR; Ciclo financeiro = ciclo operacional - PMP.</div>
+            <div class="formula">Ciclo Operacional = PME + PMR | Ciclo Financeiro = Ciclo Operacional - PMP</div>
+            <div class="form-group"><label>PME (dias)</label><input type="number" id="ciclo_pme"></div>
+            <div class="form-group"><label>PMR (dias)</label><input type="number" id="ciclo_pmr"></div>
+            <div class="form-group"><label>PMP (dias)</label><input type="number" id="ciclo_pmp"></div>
+            <button class="btn-calcular" onclick="calcCiclo()">Calcular Ciclos</button>
+            <div id="result-ciclo" class="resultado-area" style="display:none;"></div>
+        </div>
+    </div>
+
+    <!-- rodapé assinatura -->
+    <div class="footer">
+        <p>ELABORADO POR: <strong>PROF. ME. FÁBIO FERNANDES</strong> - ESPECIALISTA EM GESTÃO E NEGÓCIOS. 2026</p>
+        <p style="font-size:0.9rem; margin-top:0.8rem; opacity:0.7;">Ferramenta analítica para tomada de decisão · Todos os direitos reservados</p>
+    </div>
+</div>
+
+<script>
+    // Função para abas
+    function showTab(tabId) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    // Utilitários
+    function pct(valor) {
+        return (valor * 100).toFixed(2) + '%';
+    }
+
+    // ========== LIQUIDEZ ==========
+    function calcLiquidezCorrente() {
+        const ac = parseFloat(document.getElementById('lc_ac').value) || 0;
+        const pc = parseFloat(document.getElementById('lc_pc').value) || 0;
+        const div = document.getElementById('result-lc');
+        if (pc === 0) { div.innerHTML = '<div class="feedback critico"><i class="fas fa-exclamation-triangle"></i> Passivo Circulante não pode ser zero.</div>'; div.style.display='block'; return; }
+        const lc = ac / pc;
+        let feedback = '';
+        if (lc > 2) feedback = '<i class="fas fa-info-circle"></i> Liquidez muito alta: pode indicar excesso de recursos parados.';
+        else if (lc >= 1) feedback = '<i class="fas fa-check-circle"></i> Liquidez adequada: cobre dívidas de curto prazo.';
+        else feedback = '<i class="fas fa-exclamation-circle"></i> Atenção: liquidez baixa, risco de solvência no curto prazo.';
+        div.innerHTML = `<div class="resultado-item"><span class="indice-nome">Liquidez Corrente</span><span class="indice-valor">${lc.toFixed(2)}</span></div><div class="feedback">${feedback}</div>`;
+        div.style.display = 'block';
+    }
+
+    function calcLiquidezSeca() {
+        const ac = parseFloat(document.getElementById('ls_ac').value) || 0;
+        const est = parseFloat(document.getElementById('ls_est').value) || 0;
+        const pc = parseFloat(document.getElementById('ls_pc').value) || 0;
+        const div = document.getElementById('result-ls');
+        if (pc === 0) { div.innerHTML = '<div class="feedback critico"><i class="fas fa-exclamation-triangle"></i> Passivo Circulante zero.</div>'; div.style.display='block'; return; }
+        const ls = (ac - est) / pc;
+        let fb = '';
+        if (ls > 1.2) fb = '<i class="fas fa-info-circle"></i> Liquidez seca alta, caixa elevado.';
+        else if (ls >= 0.8) fb = '<i class="fas fa-check-circle"></i> Bom nível de liquidez seca.';
+        else if (ls >= 0.5) fb = '<i class="fas fa-exclamation-triangle"></i> Depende de estoques, atenção.';
+        else fb = '<i class="fas fa-exclamation-circle"></i> Muito baixa: risco de não pagamento sem vender estoques.';
+        div.innerHTML = `<div class="resultado-item"><span class="indice-nome">Liquidez Seca</span><span class="indice-valor">${ls.toFixed(2)}</span></div><div class="feedback">${fb}</div>`;
+        div.style.display='block';
+    }
+
+    function calcLiquidezImediata() {
+        const cx = parseFloat(document.getElementById('li_cx').value) || 0;
+        const pc = parseFloat(document.getElementById('li_pc').value) || 0;
+        const div = document.getElementById('result-li');
+        if (pc === 0) { div.innerHTML = '<div class="feedback critico"><i class="fas fa-exclamation-triangle"></i> Passivo zero.</div>'; div.style.display='block'; return; }
+        const li = cx / pc;
+        let fb = li > 0.5 ? '<i class="fas fa-check-circle"></i> Reserva imediata confortável.' : (li > 0.2 ? '<i class="fas fa-info-circle"></i> Razoável.' : '<i class="fas fa-exclamation-triangle"></i> Pouco caixa imediato.');
+        div.innerHTML = `<div class="resultado-item"><span class="indice-nome">Liquidez Imediata</span><span class="indice-valor">${li.toFixed(2)}</span></div><div class="feedback">${fb}</div>`;
+        div.style.display='block';
+    }
+
+    function calcLiquidezGeral() {
+        const ac = parseFloat(document.getElementById('lg_ac').value) || 0;
+        const rlp = parseFloat(document.getElementById('lg_rlp').value) || 0;
+        const pc = parseFloat(document.getElementById('lg_pc').value) || 0;
+        const pnc = parseFloat(document.getElementById('lg_pnc').value) || 0;
+        const div = document.getElementById('result-lg');
+        const pt = pc + pnc;
+        if (pt === 0) { div.innerHTML = '<div class="feedback critico"><i class="fas fa-exclamation-triangle"></i> Passivo total zero.</div>'; div.style.display='block'; return; }
+        const lg = (ac + rlp) / pt;
+        let fb = lg >= 1 ? '<i class="fas fa-check-circle"></i> Solvência geral positiva.' : '<i class="fas fa-exclamation-circle"></i> Insolvência técnica: passivo total supera ativos de longo prazo.';
+        div.innerHTML = `<div class="resultado-item"><span class="indice-nome">Liquidez Geral</span><span class="indice-valor">${lg.toFixed(2)}</span></div><div class="feedback">${fb}</div>`;
+        div.style.display='block';
+    }
+
+    // ENDIVIDAMENTO
+    function calcEndividamentoGeral() {
+        const pc = parseFloat(document.getElementById('end_pc').value) || 0;
+        const pnc = parseFloat(document.getElementById('end_pnc').value) || 0;
+        const pl = parseFloat(document.getElementById('end_pl').value) || 0;
+        const div = document.getElementById('result-eg');
+        if (pl === 0) { div.innerHTML = '<div class="feedback critico"><i class="fas fa-exclamation-triangle"></i> PL zero.</div>'; div.style.display='block'; return; }
+        const eg = (pc + pnc) / pl;
+        let fb = '';
+        if (eg > 1) fb = '<i class="fas fa-exclamation-circle"></i> Endividamento alto: capital de terceiros supera o próprio. Risco elevado.';
+        else if (eg > 0.5) fb = '<i class="fas fa-exclamation-triangle"></i> Endividamento moderado.';
+        else fb = '<i class="fas fa-check-circle"></i> Baixo endividamento, maior autonomia.';
+        div.innerHTML = `<div class="resultado-item"><span class="indice-nome">Participação CT/PL</span><span class="indice-valor">${eg.toFixed(2)}</span></div><div class="feedback">${fb}</div>`;
+        div.style.display='block';
+    }
+
+    function calcComposicao() {
+        const pc = parseFloat(document.getElementById('comp_pc').value) || 0;
+        const pt = parseFloat(document.getElementById('comp_pt').value) || 0;
+        const div = document.getElementById('result-ce');
+        if (pt === 0) { div.innerHTML = '<div class="feedback critico"><i class="fas fa-exclamation-triangle"></i> Passivo total zero.</div>'; div.style.display='block'; return; }
+        const ce = pc / pt;
+        let fb = ce > 0.7 ? '<i class="fas fa-exclamation-circle"></i> Maioria das dívidas vence no curto prazo: pressão sobre caixa.' : (ce > 0.4 ? '<i class="fas fa-exclamation-triangle"></i> Perfil equilibrado.' : '<i class="fas fa-check-circle"></i> Dívidas de longo prazo predominam, fôlego financeiro.');
+        div.innerHTML = `<div class="resultado-item"><span class="indice-nome">Composição (PC/PT)</span><span class="indice-valor">${(ce*100).toFixed(1)}%</span></div><div class="feedback">${fb}</div>`;
+        div.style.display='block';
+    }
+
+    // RENTABILIDADE
+    function calcMargemBruta() {
+        const lb = parseFloat(document.getElementById('mb_lb').value) || 0;
+        const rl = parseFloat(document.getElementById('mb_rl').value) || 0;
+        const div = document.getElementById('result-mb');
+        if (rl === 0) { div.innerHTML = '<div class="feedback critico"><i class="fas fa-exclamation-triangle"></i> Receita zero.</div>'; div.style.display='block'; return; }
+        const mb = (lb / rl) * 100;
+        let fb = mb > 40 ? '<i class="fas fa-star"></i> Margem bruta excelente.' : (mb > 20 ? '<i class="fas fa-check-circle"></i> Margem saudável.' : '<i class="fas fa-exclamation-triangle"></i> Margem baixa, rever custos ou preço.');
+        div.innerHTML = `<div class="resultado-item"><span class="indice-nome">Margem Bruta</span><span class="indice-valor">${mb.toFixed(2)}%</span></div><div class="feedback">${fb}</div>`;
+        div.style.display='block';
+    }
+
+    function calcMargemLiquida() {
+        const ll = parseFloat(document.getElementById('ml_ll').value) || 0;
+        const rl = parseFloat(document.getElementById('ml_rl').value) || 0;
+        const div = document.getElementById('result-ml');
+        if (rl === 0) { div.innerHTML = '<div class="feedback critico"><i class="fas fa-exclamation-triangle"></i> Receita zero.</div>'; div.style.display='block'; return; }
+        const ml = (ll / rl) * 100;
+        let fb = ml > 20 ? '<i class="fas fa-star"></i> Altíssima lucratividade líquida.' : (ml > 10 ? '<i class="fas fa-check-circle"></i> Boa margem líquida.' : (ml > 5 ? '<i class="fas fa-exclamation-triangle"></i> Margem moderada.' : '<i class="fas fa-exclamation-circle"></i> Margem líquida apertada.'));
+        div.innerHTML = `<div class="resultado-item"><span class="indice-nome">Margem Líquida</span><span class="indice-valor">${ml.toFixed(2)}%</span></div><div class="feedback">${fb}</div>`;
+        div.style.display='block';
+    }
+
+    function calcROA() {
+        const ll = parseFloat(document.getElementById('roa_ll').value) || 0;
+        const at = parseFloat(document.getElementById('roa_at').value) || 0;
+        const div = document.getElementById('result-roa');
+        if (at === 0) { div.innerHTML = '<div class="feedback critico"><i class="fas fa-exclamation-triangle"></i> Ativo zero.</div>'; div.style.display='block'; return; }
+        const roa = (ll / at) * 100;
+        let fb = roa > 15 ? '<i class="fas fa-rocket"></i> ROA excelente, ativos muito produtivos.' : (roa > 8 ? '<i class="fas fa-check-circle"></i> Bom retorno sobre ativos.' : '<i class="fas fa-exclamation-triangle"></i> ROA baixo, ativos podem estar ociosos.');
+        div.innerHTML = `<div class="resultado-item"><span class="indice-nome">ROA</span><span class="indice-valor">${roa.toFixed(2)}%</span></div><div class="feedback">${fb}</div>`;
+        div.style.display='block';
+    }
+
+    function calcROE() {
+        const ll = parseFloat(document.getElementById('roe_ll').value) || 0;
+        const pl = parseFloat(document.getElementById('roe_pl').value) || 0;
+        const div = document.getElementById('result-roe');
+        if (pl === 0) { div.innerHTML = '<div class="feedback critico"><i class="fas fa-exclamation-triangle"></i> PL zero.</div>'; div.style.display='block'; return; }
+        const roe = (ll / pl) * 100;
+        let fb = roe > 20 ? '<i class="fas fa-gem"></i> ROE extraordinário, riqueza do acionista.' : (roe > 12 ? '<i class="fas fa-check-circle"></i> Retorno atrativo.' : (roe > 5 ? '<i class="fas fa-exclamation-triangle"></i> Mediano.' : '<i class="fas fa-exclamation-circle"></i> Baixo retorno para o acionista.'));
+        div.innerHTML = `<div class="resultado-item"><span class="indice-nome">ROE</span><span class="indice-valor">${roe.toFixed(2)}%</span></div><div class="feedback">${fb}</div>`;
+        div.style.display='block';
+    }
+
+    // ATIVIDADE
+    function calcGiroAtivo() {
+        const rl = parseFloat(document.getElementById('ga_rl').value) || 0;
+        const atm = parseFloat(document.getElementById('ga_atm').value) || 0;
+        const div = document.getElementById('result-ga');
+        if (atm === 0) { div.innerHTML = '<div class="feedback critico"><i class="fas fa-exclamation-triangle"></i> Ativo médio zero.</div>'; div.style.display='block'; return; }
+        const ga = rl / atm;
+        let fb = ga > 2 ? '<i class="fas fa-bolt"></i> Giro altíssimo, vendas fortes em relação ao ativo.' : (ga > 1 ? '<i class="fas fa-check-circle"></i> Giro saudável.' : '<i class="fas fa-exclamation-triangle"></i> Giro baixo, ativos subutilizados.');
+        div.innerHTML = `<div class="resultado-item"><span class="indice-nome">Giro do Ativo</span><span class="indice-valor">${ga.toFixed(2)} x</span></div><div class="feedback">${fb}</div>`;
+        div.style.display='block';
+    }
+
+    function calcGiroEstoque() {
+        const cpv = parseFloat(document.getElementById('ge_cpv').value) || 0;
+        const em = parseFloat(document.getElementById('ge_em').value) || 0;
+        const div = document.getElementById('result-ge');
+        if (em === 0) { div.innerHTML = '<div class="feedback critico"><i class="fas fa-exclamation-triangle"></i> Estoque médio zero.</div>'; div.style.display='block'; return; }
+        const ge = cpv / em;
+        let fb = ge > 10 ? '<i class="fas fa-bolt"></i> Giro altíssimo, estoque renovado rapidamente.' : (ge > 5 ? '<i class="fas fa-check-circle"></i> Giro adequado.' : '<i class="fas fa-exclamation-triangle"></i> Giro baixo, mercadoria parada.');
+        div.innerHTML = `<div class="resultado-item"><span class="indice-nome">Giro de Estoques</span><span class="indice-valor">${ge.toFixed(2)} x</span></div><div class="feedback">${fb}</div>`;
+        div.style.display='block';
+    }
+
+    // COBERTURA
+    function calcICJ() {
+        const lajir = parseFloat(document.getElementById('icj_lajir').value) || 0;
+        const juros = parseFloat(document.getElementById('icj_juros').value) || 0;
+        const div = document.getElementById('result-icj');
+        if (juros === 0) { div.innerHTML = '<div class="feedback critico"><i class="fas fa-exclamation-triangle"></i> Juros zero, indicador tende ao infinito.</div>'; div.style.display='block'; return; }
+        const icj = lajir / juros;
+        let fb = '';
+        if (icj > 3) fb = '<i class="fas fa-check-circle"></i> Excelente capacidade de pagar juros.';
+        else if (icj > 1.5) fb = '<i class="fas fa-exclamation-triangle"></i> Cobertura razoável, mas atenção.';
+        else if (icj > 0) fb = '<i class="fas fa-exclamation-circle"></i> Risco: lucro não cobre juros.';
+        else fb = '<i class="fas fa-exclamation-circle"></i> LAJIR negativo, situação crítica.';
+        div.innerHTML = `<div class="resultado-item"><span class="indice-nome">Cobertura de Juros</span><span class="indice-valor">${icj.toFixed(2)} x</span></div><div class="feedback">${fb}</div>`;
+        div.style.display='block';
+    }
+
+    // ESTRUTURA
+    function calcIPL() {
+        const ap = parseFloat(document.getElementById('ipl_ap').value) || 0;
+        const pl = parseFloat(document.getElementById('ipl_pl').value) || 0;
+        const div = document.getElementById('result-ipl');
+        if (pl === 0) { div.innerHTML = '<div class="feedback critico"><i class="fas fa-exclamation-triangle"></i> PL zero.</div>'; div.style.display='block'; return; }
+        const ipl = ap / pl;
+        let fb = ipl > 1 ? '<i class="fas fa-exclamation-circle"></i> Mais da metade do PL imobilizado, risco de baixa liquidez patrimonial.' : '<i class="fas fa-check-circle"></i> Imobilização controlada.';
+        div.innerHTML = `<div class="resultado-item"><span class="indice-nome">Imobilização PL</span><span class="indice-valor">${ipl.toFixed(2)}</span></div><div class="feedback">${fb}</div>`;
+        div.style.display='block';
+    }
+
+    function calcPassivoOneroso() {
+        const on = parseFloat(document.getElementById('popl_on').value) || 0;
+        const pl = parseFloat(document.getElementById('popl_pl').value) || 0;
+        const div = document.getElementById('result-popl');
+        if (pl === 0) { div.innerHTML = '<div class="feedback critico"><i class="fas fa-exclamation-triangle"></i> PL zero.</div>'; div.style.display='block'; return; }
+        const ind = on / pl;
+        let fb = ind > 1 ? '<i class="fas fa-exclamation-circle"></i> Dependência alta de dívida bancária.' : (ind > 0.5 ? '<i class="fas fa-exclamation-triangle"></i> Endividamento oneroso moderado.' : '<i class="fas fa-check-circle"></i> Baixa dependência de bancos.');
+        div.innerHTML = `<div class="resultado-item"><span class="indice-nome">Passivo Oneroso/PL</span><span class="indice-valor">${ind.toFixed(2)}</span></div><div class="feedback">${fb}</div>`;
+        div.style.display='block';
+    }
+
+    // GAF
+    function calcGAF() {
+        const roe = parseFloat(document.getElementById('gaf_roe').value) || 0;
+        const roa = parseFloat(document.getElementById('gaf_roa').value) || 0;
+        const div = document.getElementById('result-gaf');
+        if (roa === 0) { div.innerHTML = '<div class="feedback critico"><i class="fas fa-exclamation-triangle"></i> ROA zero.</div>'; div.style.display='block'; return; }
+        const gaf = roe / roa;
+        let fb = '';
+        if (gaf > 1.2) fb = '<i class="fas fa-rocket"></i> Alavancagem favorável: dívida está potencializando retorno.';
+        else if (gaf > 0.9) fb = '<i class="fas fa-info-circle"></i> Neutro, quase sem efeito.';
+        else fb = '<i class="fas fa-exclamation-circle"></i> Alavancagem desfavorável: dívida está destruindo valor.';
+        div.innerHTML = `<div class="resultado-item"><span class="indice-nome">GAF</span><span class="indice-valor">${gaf.toFixed(2)}</span></div><div class="feedback">${fb}</div>`;
+        div.style.display='block';
+    }
+
+    // PRAZOS
+    function calcPME() {
+        const em = parseFloat(document.getElementById('pme_em').value) || 0;
+        const cpv = parseFloat(document.getElementById('pme_cpv').value) || 0;
+        const div = document.getElementById('result-pme');
+        if (cpv === 0) { div.innerHTML = '<div class="feedback critico"><i class="fas fa-exclamation-triangle"></i> CPV zero.</div>'; div.style.display='block'; return; }
+        const pme = (em / cpv) * 360;
+        let fb = pme > 90 ? '<i class="fas fa-exclamation-triangle"></i> Estoque gira lentamente, capital empatado.' : (pme > 30 ? '<i class="fas fa-info-circle"></i> PME moderado.' : '<i class="fas fa-check-circle"></i> Estoque rápido.');
+        div.innerHTML = `<div class="resultado-item"><span class="indice-nome">PME (dias)</span><span class="indice-valor">${pme.toFixed(1)}</span></div><div class="feedback">${fb}</div>`;
+        div.style.display='block';
+    }
+
+    function calcPMR() {
+        const dr = parseFloat(document.getElementById('pmr_dr').value) || 0;
+        const rl = parseFloat(document.getElementById('pmr_rl').value) || 0;
+        const div = document.getElementById('result-pmr');
+        if (rl === 0) { div.innerHTML = '<div class="feedback critico"><i class="fas fa-exclamation-triangle"></i> Receita zero.</div>'; div.style.display='block'; return; }
+        const pmr = (dr / rl) * 360;
+        let fb = pmr > 90 ? '<i class="fas fa-exclamation-triangle"></i> Clientes demoram muito para pagar.' : (pmr > 45 ? '<i class="fas fa-info-circle"></i> Prazo de recebimento elevado.' : '<i class="fas fa-check-circle"></i> Recebimento ágil.');
+        div.innerHTML = `<div class="resultado-item"><span class="indice-nome">PMR (dias)</span><span class="indice-valor">${pmr.toFixed(1)}</span></div><div class="feedback">${fb}</div>`;
+        div.style.display='block';
+    }
+
+    function calcPMP() {
+        const forn = parseFloat(document.getElementById('pmp_for').value) || 0;
+        const compras = parseFloat(document.getElementById('pmp_compras').value) || 0;
+        const div = document.getElementById('result-pmp');
+        if (compras === 0) { div.innerHTML = '<div class="feedback critico"><i class="fas fa-exclamation-triangle"></i> Compras zero.</div>'; div.style.display='block'; return; }
+        const pmp = (forn / compras) * 360;
+        let fb = pmp > 60 ? '<i class="fas fa-check-circle"></i> Prazo alongado com fornecedores, bom.' : (pmp > 30 ? '<i class="fas fa-info-circle"></i> Médio.' : '<i class="fas fa-exclamation-triangle"></i> Pagamento muito rápido, pode apertar caixa.');
+        div.innerHTML = `<div class="resultado-item"><span class="indice-nome">PMP (dias)</span><span class="indice-valor">${pmp.toFixed(1)}</span></div><div class="feedback">${fb}</div>`;
+        div.style.display='block';
+    }
+
+    function calcCiclo() {
+        const pme = parseFloat(document.getElementById('ciclo_pme').value) || 0;
+        const pmr = parseFloat(document.getElementById('ciclo_pmr').value) || 0;
+        const pmp = parseFloat(document.getElementById('ciclo_pmp').value) || 0;
+        const div = document.getElementById('result-ciclo');
+        const cicloOp = pme + pmr;
+        const cicloFin = cicloOp - pmp;
+        let fb = '';
+        if (cicloFin < 0) fb = '<i class="fas fa-star"></i> Ciclo financeiro negativo: você recebe antes de pagar, capital de giro fantástico!';
+        else if (cicloFin < 30) fb = '<i class="fas fa-check-circle"></i> Ciclo financeiro saudável, necessidade de giro controlada.';
+        else fb = '<i class="fas fa-exclamation-triangle"></i> Ciclo financeiro elevado: aperto no caixa, necessidade de capital de giro alta.';
+        div.innerHTML = `<div class="resultado-item"><span class="indice-nome">Ciclo Operacional</span><span class="indice-valor">${cicloOp.toFixed(1)} dias</span></div>
+                        <div class="resultado-item"><span class="indice-nome">Ciclo Financeiro</span><span class="indice-valor">${cicloFin.toFixed(1)} dias</span></div>
+                        <div class="feedback">${fb}</div>`;
+        div.style.display='block';
+    }
+</script>
+</body>
+</html>
